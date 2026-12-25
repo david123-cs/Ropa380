@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172554">
+<title>ROPA 380</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
+header{background:#172554;color:white;padding:20px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{margin:6px 0 0;color:#cbd5e1}
+nav{display:flex;overflow-x:auto;background:#fff;padding:9px;gap:7px;position:sticky;top:0;z-index:5;box-shadow:0 2px 6px #0001}
+nav button{white-space:nowrap;border:0;background:#e2e8f0;padding:11px 14px;border-radius:9px;font-weight:bold}
+nav button.active{background:#172554;color:white}
+main{max-width:900px;margin:auto;padding:14px}
+section{display:none}
+section.active{display:block}
+.card{background:white;padding:16px;border-radius:13px;margin-bottom:13px;box-shadow:0 2px 8px #0000000b}
+h2{font-size:20px;margin:5px 0 15px}
+h3{font-size:16px;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#eff6ff;padding:15px;border-radius:12px}
+.stat strong{display:block;font-size:21px;margin-top:7px;color:#172554}
+label{display:block;font-size:13px;font-weight:bold;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:white;font-size:15px}
+button{cursor:pointer}
+.action{width:100%;border:0;border-radius:9px;padding:13px;background:#172554;color:white;font-weight:bold;margin-top:12px}
+.secondary{background:#e2e8f0;color:#172033}
+.danger{background:#fee2e2;color:#991b1b}
+.item{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:10px 0;background:#fff}
+.item p{margin:5px 0;font-size:14px}
+.item button{border:0;border-radius:7px;padding:8px 10px;margin:5px 4px 0 0}
+.muted{color:#64748b;font-size:13px}
+.money{font-weight:bold;color:#166534}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left}
+.tablewrap{overflow-x:auto}
+.empty{text-align:center;color:#64748b;padding:22px}
+hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.stat strong{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+<h1>ROPA 380</h1>
+<p>Inventario · Ventas · Compradores · Cartera</p>
+</header>
+<nav id="nav">
+<button class="active" data-tab="inicio">Inicio</button>
+<button data-tab="inventario">Inventario</button>
+<button data-tab="ventas">Ventas</button>
+<button data-tab="compradores">Compradores</button>
+<button data-tab="cartera">Cartera</button>
+<button data-tab="informes">Informes</button>
+<button data-tab="datos">Respaldo</button>
+</nav>
+<main>
+
+<section id="inicio" class="active">
+<div class="card">
+<h2>Panel principal</h2>
+<p class="muted">Resumen de tu negocio</p>
+<div class="grid">
+<div class="stat">Prendas disponibles<strong id="sStock">0</strong></div>
+<div class="stat">Ventas registradas<strong id="sVentas">$0</strong></div>
+<div class="stat">Dinero recibido<strong id="sRecibido">$0</strong></div>
+<div class="stat">Cartera pendiente<strong id="sDeuda">$0</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Accesos rápidos</h3>
+<button class="action" onclick="tab('inventario')">Agregar prendas</button>
+<button class="action" onclick="tab('ventas')">Registrar una venta</button>
+<button class="action" onclick="tab('cartera')">Registrar un abono</button>
+</div>
+</section>
+
+<section id="inventario">
+<div class="card">
+<h2>Agregar prendas al inventario</h2>
+<form id="productForm">
+<label>Nombre de la prenda</label><input id="pNombre" required placeholder="Ej. Camiseta deportiva">
+<label>Clasificación</label>
+<select id="pCategoria"><option>Camisa</option><option>Camiseta</option><option>Pantalón</option><option>Jean</option><option>Sudadera</option><option>Vestido</option><option>Chaqueta</option><option>Short</option><option>Otra</option></select>
+<label>Talla</label><input id="pTalla" required placeholder="S, M, L, XL, 8, 10...">
+<label>Color</label><input id="pColor" required placeholder="Negro, azul...">
+<label>Precio de compra por unidad ($)</label><input id="pCosto" type="number" min="0" required>
+<label>Precio de venta por unidad ($)</label><input id="pPrecio" type="number" min="0" required>
+<label>Cantidad</label><input id="pCantidad" type="number" min="1" required>
+<button class="action">Guardar producto</button>
+</form>
+</div>
+<div class="card">
+<h2>Inventario disponible</h2>
+<input id="buscarProducto" placeholder="Buscar prenda, talla o color...">
+<div id="listaProductos"></div>
+</div>
+</section>
+
+<section id="ventas">
+<div class="card">
+<h2>Registrar venta</h2>
+<form id="saleForm">
+<label>Comprador</label><select id="vCliente" required></select>
+<label>Prenda</label><select id="vProducto" required></select>
+<label>Cantidad</label><input id="vCantidad" type="number" min="1" value="1" required>
+<label>Precio de venta por unidad ($)</label><input id="vPrecio" type="number" min="0" required>
+<label>Abono inicial ($)</label><input id="vAbono" type="number" min="0" value="0">
+<button class="action">Registrar venta</button>
+</form>
+<p class="muted">El inventario se descuenta automáticamente al registrar la venta.</p>
+</div>
+<div class="card">
+<h2>Historial de ventas</h2>
+<div id="listaVentas"></div>
+</div>
+</section>
+
+<section id="compradores">
+<div class="card">
+<h2>Registrar comprador</h2>
+<form id="clientForm">
+<label>Nombre completo</label><input id="cNombre" required>
+<label>Teléfono</label><input id="cTelefono">
+<button class="action">Guardar comprador</button>
+</form>
+</div>
+<div class="card">
+<h2>Lista de compradores</h2>
+<div id="listaClientes"></div>
+</div>
+</section>
+
+<section id="cartera">
+<div class="card">
+<h2>Registrar abono</h2>
+<label>Seleccionar comprador</label><select id="aCliente"></select>
+<label>Valor del abono ($)</label><input id="aValor" type="number" min="1">
+<button class="action" onclick="abonar()">Aplicar abono</button>
+<p class="muted">Los abonos se aplican primero a las deudas más antiguas del comprador.</p>
+</div>
+<div class="card">
+<h2>Cuentas pendientes</h2>
+<div id="listaCartera"></div>
+</div>
+<div class="card">
+<h2>Historial de abonos</h2>
+<div id="listaAbonos"></div>
+</div>
+</section>
+
+<section id="informes">
+<div class="card">
+<h2>Informes del negocio</h2>
+<div class="grid">
+<div class="stat">Total vendido<strong id="rVendido">$0</strong></div>
+<div class="stat">Total recibido<strong id="rRecibido">$0</strong></div>
+<div class="stat">Por cobrar<strong id="rDeuda">$0</strong></div>
+<div class="stat">Costo vendido<strong id="rCosto">$0</strong></div>
+<div class="stat">Ganancia bruta<strong id="rGanancia">$0</strong></div>
+<div class="stat">Valor del inventario<strong id="rInventario">$0</strong></div>
+</div>
+<p class="muted">La ganancia bruta corresponde a ventas menos costo de las prendas vendidas. No incluye otros gastos del negocio.</p>
+</div>
+</section>
+
+<section id="datos">
+<div class="card">
+<h2>Copia de seguridad</h2>
+<p class="muted">Descarga una copia de tus productos, compradores, ventas y abonos para conservar tus datos.</p>
+<button class="action" onclick="exportar()">Descargar copia de seguridad</button>
+<hr>
+<h3>Restaurar datos</h3>
+<input type="file" id="archivoJSON" accept=".json,application/json">
+<button class="action secondary" onclick="importar()">Restaurar copia</button>
+<p class="muted">La restauración reemplaza los datos actuales. Descarga primero una copia de seguridad.</p>
+</div>
+</section>
+
+</main>
+<script>
+const KEY="ropa380_datos";
+let db=leer();
+
+function nuevoDB(){return {productos:[],clientes:[],ventas:[],abonos:[]}}
+function leer(){
+ try{return JSON.parse(localStorage.getItem(KEY))||nuevoDB()}
+ catch(e){return nuevoDB()}
+}
+function guardar(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+ render();
+}
+function id(){return Date.now().toString()+Math.random().toString(16).slice(2)}
+function pesos(n){return "$"+Number(n||0).toLocaleString("es-CO")}
+function fecha(){return new Date().toLocaleString("es-CO")}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function tab(nombre){
+ document.querySelectorAll("main section").forEach(s=>s.classList.toggle("active",s.id===nombre));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===nombre));
+ render();
+}
+document.getElementById("nav").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-tab]");
+ if(b)tab(b.dataset.tab);
+});
+
+document.getElementById("productForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const p={
+ id:id(),nombre:pNombre.value.trim(),categoria:pCategoria.value,
+ talla:pTalla.value.trim(),color:pColor.value.trim(),
+ costo:Number(pCosto.value),precio:Number(pPrecio.value),
+ cantidad:Number(pCantidad.value)
+ };
+ if(p.costo<0||p.precio<0||p.cantidad<1)return alert("Revisa los valores.");
+ db.productos.push(p);e.target.reset();guardar();
+ alert("Producto guardado.");
+});
+
+document.getElementById("clientForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ db.clientes.push({id:id(),nombre:cNombre.value.trim(),telefono:cTelefono.value.trim()});
+ e.target.reset();guardar();alert("Comprador guardado.");
+});
+
+document.getElementById("saleForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const producto=db.productos.find(p=>p.id===vProducto.value);
+ const cliente=db.clientes.find(c=>c.id===vCliente.value);
+ const cantidad=Number(vCantidad.value),precio=Number(vPrecio.value),abono=Number(vAbono.value);
+ if(!producto||!cliente)return alert("Selecciona comprador y prenda.");
+ if(cantidad<1||cantidad>producto.cantidad)return alert("No hay suficientes unidades disponibles.");
+ if(precio<0||abono<0)return alert("Los valores no pueden ser negativos.");
+ const total=cantidad*precio;
+ if(abono>total)return alert("El abono no puede superar el total de la venta.");
+ producto.cantidad-=cantidad;
+ db.ventas.push({
+ id:id(),clienteId:cliente.id,productoId:producto.id,
+ nombreProducto:producto.nombre,talla:producto.talla,color:producto.color,
+ cantidad,costoUnitario:producto.costo,precioUnitario:precio,
+ total,abonado:abono,saldo:total-abono,fecha:fecha()
+ });
+ if(abono>0)db.abonos.push({id:id(),clienteId:cliente.id,valor:abono,fecha:fecha(),detalle:"Abono inicial"});
+ e.target.reset();guardar();alert("Venta registrada.");
+});
+
+document.getElementById("vProducto").addEventListener("change",()=>{
+ const p=db.productos.find(x=>x.id===vProducto.value);
+ if(p)vPrecio.value=p.precio;
+});
+document.getElementById("buscarProducto").addEventListener("input",renderProductos);
+
+function abonar(){
+ const cliente=db.clientes.find(c=>c.id===aCliente.value);
+ const valor=Number(aValor.value);
+ if(!cliente)return alert("Selecciona un comprador.");
+ if(!Number.isFinite(valor)||valor<=0)return alert("Escribe un valor válido.");
+ const pendientes=db.ventas.filter(v=>v.clienteId===cliente.id&&v.saldo>0).sort((a,b)=>a.id.localeCompare(b.id));
+ const deuda=pendientes.reduce((s,v)=>s+v.saldo,0);
+ if(deuda<=0)return alert("Este comprador no tiene deuda pendiente.");
+ if(valor>deuda)return alert("El abono supera la deuda pendiente de "+pesos(deuda)+".");
+ let restante=valor;
+ for(const v of pendientes){
+  const aplicado=Math.min(restante,v.saldo);
+  v.saldo-=aplicado;v.abonado+=aplicado;restante-=aplicado;
+  if(restante<=0)break;
+ }
+ db.abonos.push({id:id(),clienteId:cliente.id,valor,fecha:fecha(),detalle:"Abono a cartera"});
+ aValor.value="";guardar();alert("Abono aplicado correctamente.");
+}
+
+function renderProductos(){
+ const q=(document.getElementById("buscarProducto")?.value||"").toLowerCase();
+ const arr=db.productos.filter(p=>(p.nombre+" "+p.categoria+" "+p.talla+" "+p.color).toLowerCase().includes(q));
+ listaProductos.innerHTML=arr.length?arr.map(p=>`
+ <div class="item">
+ <h3>${esc(p.nombre)}</h3>
+ <p>${esc(p.categoria)} · Talla ${esc(p.talla)} · ${esc(p.color)}</p>
+ <p>Compra: ${pesos(p.costo)} · Venta: ${pesos(p.precio)}</p>
+ <p>Existencias: <b>${p.cantidad}</b> · Ganancia/unidad: <span class="money">${pesos(p.precio-p.costo)}</span></p>
+ <button onclick="sumarStock('${p.id}')">Agregar unidades</button>
+ <button onclick="editarPrecio('${p.id}')">Cambiar precios</button>
+ <button class="danger" onclick="eliminarProducto('${p.id}')">Eliminar</button>
+ </div>`).join(""):'<div class="empty">No hay prendas registradas.</div>';
+}
+function sumarStock(idProducto){
+ const p=db.productos.find(x=>x.id===idProducto);if(!p)return;
+ const n=Number(prompt("¿Cuántas unidades deseas agregar?"));
+ if(!Number.isInteger(n)||n<=0)return;
+ p.cantidad+=n;guardar();
+}
+function editarPrecio(idProducto){
+ const p=db.productos.find(x=>x.id===idProducto);if(!p)return;
+ const costo=prompt("Nuevo precio de compra:",p.costo);
+ if(costo===null)return;
+ const precio=prompt("Nuevo precio de venta:",p.precio);
+ if(precio===null)return;
+ if(Number(costo)<0||Number(precio)<0||costo.trim()===""||precio.trim()==="")return alert("Precio no válido.");
+ p.costo=Number(costo);p.precio=Number(precio);guardar();
+}
+function eliminarProducto(idProducto){
+ if(!confirm("¿Eliminar esta prenda del inventario?"))return;
+ db.productos=db.productos.filter(p=>p.id!==idProducto);guardar();
+}
+function eliminarCliente(idCliente){
+ if(db.ventas.some(v=>v.clienteId===idCliente&&v.saldo>0))return alert("No puedes eliminar un comprador con deuda pendiente.");
+ if(!confirm("¿Eliminar comprador?"))return;
+ db.clientes=db.clientes.filter(c=>c.id!==idCliente);guardar();
+}
+function render(){
+ const stock=db.productos.reduce((s,p)=>s+p.cantidad,0);
+ const vendido=db.ventas.reduce((s,v)=>s+v.total,0);
+ const recibido=db.ventas.reduce((s,v)=>s+v.abonado,0);
+ const deuda=db.ventas.reduce((s,v)=>s+v.saldo,0);
+ sStock.textContent=stock;sVentas.textContent=pesos(vendido);
+ sRecibido.textContent=pesos(recibido);sDeuda.textContent=pesos(deuda);
+ rVendido.textContent=pesos(vendido);rRecibido.textContent=pesos(recibido);
+ rDeuda.textContent=pesos(deuda);
+ rCosto.textContent=pesos(db.ventas.reduce((s,v)=>s+v.cantidad*v.costoUnitario,0));
+ rGanancia.textContent=pesos(db.ventas.reduce((s,v)=>s+v.total-v.cantidad*v.costoUnitario,0));
+ rInventario.textContent=pesos(db.productos.reduce((s,p)=>s+p.cantidad*p.costo,0));
+ renderProductos();renderClientes();renderVentas();renderCartera();renderAbonos();opciones();
+}
+function opciones(){
+ const clienteOptions='<option value="">Seleccionar comprador</option>'+db.clientes.map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join("");
+ vCliente.innerHTML=clienteOptions;aCliente.innerHTML=clienteOptions;
+ const productoOptions='<option value="">Seleccionar prenda</option>'+db.productos.filter(p=>p.cantidad>0).map(p=>`<option value="${p.id}">${esc(p.nombre)} · ${esc(p.talla)} · ${esc(p.color)} · Stock ${p.cantidad}</option>`).join("");
+ vProducto.innerHTML=productoOptions;
+}
+function renderClientes(){
+ listaClientes.innerHTML=db.clientes.length?db.clientes.map(c=>{
+ const deuda=db.ventas.filter(v=>v.clienteId===c.id).reduce((s,v)=>s+v.saldo,0);
+ return `<div class="item"><b>${esc(c.nombre)}</b><p>Teléfono: ${esc(c.telefono||"No registrado")}</p><p>Deuda: <b>${pesos(deuda)}</b></p><button class="danger" onclick="eliminarCliente('${c.id}')">Eliminar</button></div>`;
+ }).join(""):'<div class="empty">Todavía no hay compradores.</div>';
+}
+function renderVentas(){
+ listaVentas.innerHTML=db.ventas.length?[...db.ventas].reverse().map(v=>{
+ const c=db.clientes.find(x=>x.id===v.clienteId);
+ return `<div class="item"><b>${esc(c?.nombre||"Comprador")}</b><p>${esc(v.nombreProducto)} · ${esc(v.talla)} · Cantidad: ${v.cantidad}</p><p>Fecha: ${esc(v.fecha)}</p><p>Total: ${pesos(v.total)} · Abonado: ${pesos(v.abonado)} · Saldo: <b>${pesos(v.saldo)}</b></p></div>`;
+ }).join(""):'<div class="empty">No hay ventas registradas.</div>';
+}
+function renderCartera(){
+ const pendientes=db.ventas.filter(v=>v.saldo>0);
+ listaCartera.innerHTML=pendientes.length?pendientes.map(v=>{
+ const c=db.clientes.find(x=>x.id===v.clienteId);
+ return `<div class="item"><b>${esc(c?.nombre||"Comprador")}</b><p>${esc(v.nombreProducto)} · ${esc(v.fecha)}</p><p>Total: ${pesos(v.total)} · Abonado: ${pesos(v.abonado)}</p><p>Saldo pendiente: <b>${pesos(v.saldo)}</b></p></div>`;
+ }).join(""):'<div class="empty">No hay cuentas pendientes.</div>';
+}
+function renderAbonos(){
+ listaAbonos.innerHTML=db.abonos.length?[...db.abonos].reverse().map(a=>{
+ const c=db.clientes.find(x=>x.id===a.clienteId);
+ return `<div class="item"><b>${esc(c?.nombre||"Comprador")}</b><p>${pesos(a.valor)} · ${esc(a.detalle)} · ${esc(a.fecha)}</p></div>`;
+ }).join(""):'<div class="empty">Todavía no hay abonos.</div>';
+}
+function exportar(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="respaldo-ropa380.json";a.click();
+ URL.revokeObjectURL(url);
+}
+function importar(){
+ const f=archivoJSON.files[0];if(!f)return alert("Selecciona un archivo de respaldo.");
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const d=JSON.parse(reader.result);
+   if(!d||!Array.isArray(d.productos)||!Array.isArray(d.clientes)||!Array.isArray(d.ventas)||!Array.isArray(d.abonos))throw Error();
+   if(!confirm("Esto reemplazará los datos actuales. ¿Continuar?"))return;
+   db=d;guardar();alert("Respaldo restaurado.");
+  }catch(e){alert("El archivo no es un respaldo válido de ROPA 380.");}
+ };
+ reader.readAsText(f);
+}
+render();
+</script>
+</body>
+</html>
